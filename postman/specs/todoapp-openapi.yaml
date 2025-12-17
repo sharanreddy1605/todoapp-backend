@@ -1,0 +1,130 @@
+openapi: 3.1.0
+info:
+  title: TodoApp Backend API
+  version: 1.0.0
+  description: A RESTful API for managing Todo items. Supports creating, reading, updating, and deleting todos.
+
+servers:
+  - url: http://localhost:3000
+    description: Local development server
+
+paths:
+  /todos:
+    get:
+      summary: List all todos
+      description: Retrieve all todo items from the backend
+      operationId: getAllTodos
+      responses:
+        '200':
+          description: A list of todos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Todo'
+
+    post:
+      summary: Create a new todo
+      description: Create a new todo item
+      operationId: createTodo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - title
+              properties:
+                title:
+                  type: string
+                  description: The title of the todo item
+                completed:
+                  type: boolean
+                  description: Whether the todo is completed
+                  default: false
+      responses:
+        '201':
+          description: Todo created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Todo'
+
+  /todos/{id}:
+    patch:
+      summary: Update a todo
+      description: Update an existing todo item
+      operationId: updateTodo
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The ID of the todo to update
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TodoInput'
+      responses:
+        '200':
+          description: Todo updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Todo'
+
+    delete:
+      summary: Delete a todo
+      description: Delete a todo item by ID
+      operationId: deleteTodo
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The ID of the todo to delete
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Todo deleted successfully (no content)
+
+components:
+  schemas:
+    Todo:
+      type: object
+      description: A todo item
+      required:
+        - id
+        - title
+        - completed
+        - createdAt
+      properties:
+        id:
+          type: string
+          description: Unique identifier for the todo
+        title:
+          type: string
+          description: The title of the todo item
+        completed:
+          type: boolean
+          description: Whether the todo is completed
+        createdAt:
+          type: string
+          format: date-time
+          description: Timestamp when the todo was created
+
+    TodoInput:
+      type: object
+      description: Input schema for creating or updating a todo
+      properties:
+        title:
+          type: string
+          description: The title of the todo item
+        completed:
+          type: boolean
+          description: Whether the todo is completed
